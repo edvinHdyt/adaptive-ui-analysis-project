@@ -117,6 +117,7 @@ const BookCreate = () => {
             .then((res) => {
                 const data = res.data.data;
                 const category:SelectElement[] = []
+
                 data.categories.forEach((elm:CategoryInterface) => {
                     category.push({value:elm.id, label: elm.category});
                 });

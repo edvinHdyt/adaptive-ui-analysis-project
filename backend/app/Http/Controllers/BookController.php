@@ -51,31 +51,27 @@ class BookController extends Controller
     {
         $books = BookModel::findorFail($id);
         $books = $books->with(["author", "categories"])->get();
-        $bookDatas = [];
-        foreach ($books as $key => $val) {
-            $bookDatas = [
-                "id" => $val->id,
-                "isbn" => $val->isbn,
-                "title" => $val->title,
-                "description" => $val->description,
-                "publisher" => $val->publisher,
-                "status" => $val->status,
-                "year"=> $val->year,
-                "author" => [
-                    'id' => $val->author->id,
-                    'name' => $val->author->name
-                ]
-            ];
+        $book = BookModel::with(['author', 'categories'])->findOrFail($id);
 
-            $categories = $val->categories;
-
-            foreach ($categories as $categoryKey => $category) {
-                $bookDatas['categories'][$categoryKey] = [
-                    "id" => $category->id,
-                    "category" => $category->category
+        $bookDatas = [
+            "id"          => $book->id,
+            "isbn"        => $book->isbn,
+            "title"       => $book->title,
+            "description" => $book->description,
+            "publisher"   => $book->publisher,
+            "status"      => $book->status,
+            "year"        => $book->year,
+            "author"      => $book->author ? [
+                'id'   => $book->author->id,
+                'name' => $book->author->name,
+            ] : null,
+            "categories"  => $book->categories->map(function ($category) {
+                return [
+                    "id"       => $category->id,
+                    "category" => $category->category,
                 ];
-            }
-        }
+            })->values()->all(),
+        ];
 
 
         return [
